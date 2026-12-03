@@ -1,106 +1,68 @@
-# 息肉图像分割项目
+Polyp Image Segmentation Project
+This project implements binary semantic segmentation of polyps using PyTorch. The model is a CNN-based U-Net architecture for pixel-wise polyp region prediction.
 
-本项目使用 PyTorch 实现息肉二分类语义分割。模型是基于 CNN 的 U-Net 结构，用于逐像素预测息肉区域。
+Dataset Source
+This project uses the CVC-ClinicDB dataset on Kaggle:https://www.kaggle.com/datasets/balraj98/cvcclinicdb?resource=download
+It organizes and uses 612 pairs of original images and their corresponding ground-truth masks from this dataset.
 
-## 数据集来源
+Class definitions:
+0: Background
+1: Polyp
 
-本项目使用的是 Kaggle 上的 **CVC-ClinicDB** 数据集：
+Dataset Split
+This project uses the full dataset of 612 pairs.
+Total: 612 image-mask pairs
+Training set: 492 pairs
+Validation set: 63 pairs
+Test set: 57 pairs
 
-<https://www.kaggle.com/datasets/balraj98/cvcclinicdb?resource=download>
-
-当前项目从该数据集中整理并使用 612 对原图和对应的 Ground Truth Mask。
-
-类别说明：
-
-- `0`：背景
-- `1`：息肉
-
-## 当前使用的数据集
-
-当前项目使用完整的612对数据集。
-
-```text
-总数据：612 对图像和 Mask
-训练集：492 对
-验证集：63 对
-测试集：57 对
-```
-
-
-## 模型说明
-
-当前模型是基于 CNN 的 U-Net 图像分割网络，使用 PyTorch 编写，输出二值息肉 Mask。
-
-默认训练参数：
-
-```python
+Organize the dataset directory as follows:
+Plaintext
+dataset_612/
+├── train/
+│   ├── images/
+│   └── masks/
+├── val/
+│   ├── images/
+│   └── masks/
+└── test/
+    ├── images/
+    └── masks/
+    
+Model Overview
+The current model is a CNN-based U-Net image segmentation network written in PyTorch that outputs binary polyp masks.
+Default training settings:
 EPOCHS = 100
 BATCH_SIZE = 8
 IMAGE_SIZE = 256
 THRESHOLD = 0.5
-```
 
-所有可修改参数都在 `config.py` 中。
+All configurable parameters are located in config.py.
 
-## 开始训练
+Training
+With a Python 3.10 environment, run train_cnn.py directly.
+If CUDA is available, the program automatically uses an NVIDIA GPU; otherwise, it falls back to CPU.
+During training, whenever the validation Dice score improves, the best model weights are saved to best_cnn_unet.pt.
 
-使用 `py310` 环境运行：
+Running the UI
+Using local best model weights, the UI supports:
+Selecting a polyp image
+Selecting other local PyTorch model weights
+Automatically finding the matching ground-truth mask
+Manually selecting a ground-truth mask
+Displaying the original image, ground-truth mask, predicted mask, and prediction overlay
+Automatically calculating the lesion area ratio
+Outputting auxiliary reference grading prompts
+Saving predicted masks and overlay results
 
-```powershell
-cd "C:\Users\30236\Desktop\港城入学资料\6145\cnn_segmentation_1_3"
-conda run -n py310 python .\train_cnn.py
-```
-也可以直接运行"train_cnn.py"
+Double-click 启动息肉分割UI.vbs to launch.
+If you need to view error messages, double-click 启动息肉分割UI.bat.
 
-如果 CUDA 可用，程序会自动使用 NVIDIA GPU；否则使用 CPU。
+Area-Ratio Auxiliary Grading
+The UI computes the ratio of predicted lesion pixels to the whole image and provides a reference grade. The current thresholds are defined in config.py:
 
-训练过程中，如果验证集 Dice 提高，就会保存最佳模型权重：
-
-```text
-best_cnn_unet.pt
-```
-
-## 启动 UI
-
-UI 使用本地最佳模型权重，可以实现：
-
-- 选择息肉图片；
-- 选择其他本地 PyTorch 模型权重；
-- 自动寻找对应的真实 Mask；
-- 手动选择真实 Mask；
-- 显示原图、真实 Mask、预测 Mask 和预测叠加效果；
-- 自动计算病灶面积占比；
-- 输出辅助参考分级提示；
-- 保存预测 Mask 和叠加结果。
-
-使用命令启动：
-
-```powershell
-conda run -n py310 python .\inference_ui.py
-```
-
-也可以直接双击：
-
-```text
-启动息肉分割UI.vbs
-```
-
-如果需要查看错误信息，可以双击：
-
-```text
-启动息肉分割UI.bat
-```
-
-## 面积占比辅助分级
-
-UI 会根据预测 Mask 计算病灶像素占整张图像的比例，并给出辅助参考等级。当前参考阈值位于 `config.py`：
-
-```python
 AREA_GRADE_THRESHOLDS = (
     (0.05, "Level 1 - Low"),
     (0.20, "Level 2 - Moderate"),
     (1.0, "Level 3 - High"),
 )
-```
-
-
